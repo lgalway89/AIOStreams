@@ -100,6 +100,10 @@ export function HomePage() {
     [resume.data, nextUp.data, mergeNextUp]
   );
   const continueLoading = resume.isLoading || (mergeNextUp && nextUp.isLoading);
+  const nextUpIds = React.useMemo(
+    () => new Set(nextUp.data?.Items?.map((item) => item.Id!)),
+    [nextUp.data]
+  );
 
   const all = views.data?.Items ?? [];
   const noCatalogs = views.isSuccess && !all.length;
@@ -152,6 +156,7 @@ export function HomePage() {
         title={t`Continue watching`}
         items={continueItems}
         loading={continueLoading}
+        nextUp={nextUpIds}
         action={
           <Button
             size="sm"
@@ -170,6 +175,7 @@ export function HomePage() {
           title={t`Next up`}
           items={nextUp.data?.Items}
           loading={nextUp.isLoading}
+          nextUp={nextUpIds}
         />
       )}
       <LiveRow />
@@ -230,6 +236,7 @@ function EpisodeRow({
   title,
   items,
   loading,
+  nextUp,
   action,
 }: {
   id: string;
@@ -237,6 +244,7 @@ function EpisodeRow({
   title: string;
   items: BaseItemDto[] | null | undefined;
   loading: boolean;
+  nextUp: ReadonlySet<string>;
 }) {
   const { client } = useSession();
   const picker = useVersionPicker();
@@ -252,7 +260,7 @@ function EpisodeRow({
       {items?.map((item) => {
         const left = remainingMs(item);
         return (
-          <ItemMenu key={item.Id} item={item}>
+          <ItemMenu key={item.Id} item={item} offerDrop={nextUp.has(item.Id!)}>
             <WideCard
               onClick={() => {
                 const startMs = ticksToMs(item.UserData?.PlaybackPositionTicks);
