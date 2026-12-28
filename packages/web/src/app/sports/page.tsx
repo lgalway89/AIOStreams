@@ -126,7 +126,7 @@ export function SportsPage() {
           )}
         </>
       )}
-      {choosing && <ChooseTeams onClose={() => setChoosing(false)} />}
+      <ChooseTeams open={choosing} onClose={() => setChoosing(false)} />
     </PageBody>
   );
 }

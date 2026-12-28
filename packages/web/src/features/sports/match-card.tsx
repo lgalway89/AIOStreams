@@ -6,6 +6,7 @@ import { Button } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
 import { cn } from '@aiostreams/ui/core/styling';
 import type { SportsEvent, Team } from '@/lib/sports/hub';
+import { useRestoreFocus } from '@/lib/input/restore-focus';
 import { useSportsChange } from './sports';
 
 function Side({ team }: { team: Team }) {
@@ -105,24 +106,28 @@ export function MatchCard({ event }: { event: SportsEvent }) {
           </p>
         </div>
       </button>
-      {open && <MatchMenu event={event} onClose={() => setOpen(false)} />}
+      <MatchMenu event={event} open={open} onClose={() => setOpen(false)} />
     </>
   );
 }
 
 function MatchMenu({
   event,
+  open,
   onClose,
 }: {
   event: SportsEvent;
+  open: boolean;
   onClose(): void;
 }) {
   const change = useSportsChange();
+  const restoreFocus = useRestoreFocus(open);
   const teams = [event.home, event.away].filter((t): t is Team => !!t);
   return (
     <Modal
-      open
+      open={open}
       onOpenChange={(next) => !next && onClose()}
+      onCloseAutoFocus={restoreFocus}
       title={event.title}
       description={`${event.league.name} · ${event.day}, ${event.time} UK time`}
       data-ui="match-menu"

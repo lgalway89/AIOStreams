@@ -5,19 +5,28 @@ import { Button } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
 import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
 import { PillTabs } from '@/components/pill-tabs';
+import { useRestoreFocus } from '@/lib/input/restore-focus';
 import { useSportsChange, useSportsTeams } from './sports';
 
 /** Follow teams and pin leagues, a league at a time. */
-export function ChooseTeams({ onClose }: { onClose(): void }) {
-  const teams = useSportsTeams(true);
+export function ChooseTeams({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose(): void;
+}) {
+  const teams = useSportsTeams(open);
+  const restoreFocus = useRestoreFocus(open);
   const change = useSportsChange();
   const [picked, setPicked] = React.useState<string | null>(null);
   const leagues = teams.data?.leagues ?? [];
   const league = leagues.find((l) => l.id === picked) ?? leagues[0];
   return (
     <Modal
-      open
+      open={open}
       onOpenChange={(next) => !next && onClose()}
+      onCloseAutoFocus={restoreFocus}
       title="Teams and leagues"
       description="Followed teams come first everywhere. Pinned leagues come next, in the order you pin them."
       contentClass="max-w-3xl"
