@@ -48,6 +48,7 @@ import {
   useNow,
   useSchedules,
 } from '@/features/live-tv/live-tv';
+import { SportsHomeRows } from '@/features/sports/home-rows';
 import { WideCard } from '@/components/media/cards';
 import { ItemMenu } from '@/components/media/item-menu';
 import {
@@ -178,6 +179,7 @@ export function HomePage() {
           nextUp={nextUpIds}
         />
       )}
+      <SportsHomeRows />
       <LiveRow />
       <UpcomingRow />
       {noCatalogs ? (

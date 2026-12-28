@@ -30,6 +30,7 @@ import { TrailerPage } from './app/trailer/page';
 import { Button } from '@aiostreams/ui/button';
 import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
 import { SettingsPage } from './app/settings/page';
+import { SportsPage } from './app/sports/page';
 
 declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
@@ -87,6 +88,12 @@ const liveRoute = createRoute({
       <LiveTvPage group={search.group} view={search.view} />
     ),
   },
+});
+
+const sportsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/sports',
+  staticData: { page: () => <SportsPage /> },
 });
 
 const calendarRoute = createRoute({
@@ -265,6 +272,7 @@ const routeTree = rootRoute.addChildren([
     downloadsRoute,
     favouritesRoute,
     liveRoute,
+    sportsRoute,
     calendarRoute,
     settingsRoute,
     searchRoute,

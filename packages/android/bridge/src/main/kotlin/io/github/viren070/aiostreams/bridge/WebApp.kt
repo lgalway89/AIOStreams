@@ -80,7 +80,8 @@ class WebApp(private val devUrl: String?) {
                 view: WebView,
                 request: WebResourceRequest,
             ): WebResourceResponse? =
-                request.url.path?.let(thumbnail)?.let { WebResourceResponse("image/jpeg", null, ByteArrayInputStream(it)) }
+                SportsHub.answer(request, HOST)
+                    ?: request.url.path?.let(thumbnail)?.let { WebResourceResponse("image/jpeg", null, ByteArrayInputStream(it)) }
                     ?: loader.shouldInterceptRequest(request.url)
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {

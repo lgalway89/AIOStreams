@@ -31,6 +31,7 @@ import { cn } from '@aiostreams/ui/core/styling';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { useSession } from '@/lib/jellyfin/session';
 import { useLiveTvShown } from '@/features/live-tv/live-tv';
+import { sportsItem } from '@/features/sports/nav';
 import { useCanSwitch } from '@/lib/profiles';
 import { navigate, to } from '@/lib/paths';
 import { currentHost } from '@/lib/hosts';
@@ -199,6 +200,7 @@ export function WebLayout() {
         onClick: () => navigate(to.live()),
       }
     : null;
+  const sports = sportsItem(pathname);
   const calendar: SidebarItem = {
     id: 'calendar',
     name: t`Calendar`,
@@ -250,6 +252,7 @@ export function WebLayout() {
       onClick: () => navigate(to.favourites()),
     },
     ...(live ? [live] : []),
+    ...(sports ? [sports] : []),
     calendar,
     activity,
     playlists,
@@ -419,6 +422,7 @@ export function WebLayout() {
               items={items}
               places={[
                 ...(live ? [live] : []),
+                ...(sports ? [sports] : []),
                 ...(downloads ? [downloads] : []),
                 activity,
                 calendar,

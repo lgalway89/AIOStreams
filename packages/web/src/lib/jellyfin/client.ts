@@ -3,6 +3,7 @@ import { storage } from '@/lib/storage';
 import { currentHost } from '@/lib/hosts';
 import { reached, unreachable } from './connection';
 import { appBridge } from '@/lib/hosts/shell/bridge';
+import { hideLiveScores } from '@/lib/sports/live-scores';
 
 // The apps are their own clients, on the device they run on.
 const shell = appBridge();
@@ -225,7 +226,9 @@ export class JellyfinClient {
       );
     }
     const text = await res.text();
-    return (text ? JSON.parse(text) : undefined) as T;
+    return (
+      text ? hideLiveScores(JSON.parse(text), this.base) : undefined
+    ) as T;
   }
 
   get<T>(path: string, query?: Query, signal?: AbortSignal): Promise<T> {
