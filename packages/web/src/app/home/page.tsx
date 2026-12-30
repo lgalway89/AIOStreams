@@ -48,7 +48,8 @@ import {
   useNow,
   useSchedules,
 } from '@/features/live-tv/live-tv';
-import { SportsHomeRows } from '@/features/sports/home-rows';
+import { hasSports } from '@/lib/sports/hub';
+import { isSportsView } from '@/lib/sports/views';
 import { WideCard } from '@/components/media/cards';
 import { ItemMenu } from '@/components/media/item-menu';
 import {
@@ -109,7 +110,11 @@ export function HomePage() {
   const all = views.data?.Items ?? [];
   const noCatalogs = views.isSuccess && !all.length;
   const genreRequired = useFeature('genreRequired');
-  const onHome = genreRequired ? all.filter((v) => !needsGenre(v)) : all;
+  // Everything sport is on the Sports page, where there is one.
+  const elsewhere = hasSports() ? isSportsView : () => false;
+  const onHome = all.filter(
+    (v) => !(genreRequired && needsGenre(v)) && !elsewhere(v)
+  );
   // A removed catalog is skipped, and a list left without any is automatic.
   const live =
     featured === 'auto' || !views.data
@@ -179,8 +184,7 @@ export function HomePage() {
           nextUp={nextUpIds}
         />
       )}
-      <SportsHomeRows />
-      <LiveRow />
+      {!hasSports() && <LiveRow />}
       <UpcomingRow />
       {noCatalogs ? (
         <div className="flex flex-1 flex-col justify-center">

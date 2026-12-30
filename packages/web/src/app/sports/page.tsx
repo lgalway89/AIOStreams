@@ -6,7 +6,9 @@ import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
 import { PageBody, PageHeader } from '@/components/shell/page';
 import { PillTabs } from '@/components/pill-tabs';
 import { MediaRow } from '@/components/media/media-row';
+import { SportsChannels } from '@/features/sports/channels';
 import { MatchCard } from '@/features/sports/match-card';
+import { SportsReplays } from '@/features/sports/replays';
 import { useShowScores, useSports } from '@/features/sports/sports';
 
 const EMPTY: Record<string, string> = {
@@ -15,6 +17,12 @@ const EMPTY: Record<string, string> = {
   week: 'No games in the next six days.',
   results: 'No games finished in the last week.',
 };
+
+/** Sections of the app's own, after the service's: there whether or not it answers. */
+const OWN = [
+  { id: 'channels', name: 'Channels' },
+  { id: 'replays', name: 'Replays' },
+];
 
 /** The section last open, kept until the app closes. */
 let lastSection: string | null = null;
@@ -28,6 +36,8 @@ export function SportsPage() {
     sections.find((s) => s.id === picked) ??
     sections.find((s) => s.count > 0) ??
     sections[0];
+  const own = OWN.find((s) => s.id === picked)?.id;
+  const current = own ?? section?.id;
   const shown = !!data?.profile.showScores;
   const failing = data?.sources.filter((s) => !s.ok) ?? [];
   const pick = (id: string) => {
@@ -56,7 +66,24 @@ export function SportsPage() {
           )
         }
       />
-      {isLoading ? (
+      <PillTabs
+        name="sports-section"
+        options={[
+          ...sections.map((s) => ({
+            value: s.id,
+            label: s.name,
+            note: s.count ? String(s.count) : undefined,
+          })),
+          ...OWN.map((s) => ({ value: s.id, label: s.name })),
+        ]}
+        value={current ?? ''}
+        onChange={pick}
+      />
+      {own === 'channels' ? (
+        <SportsChannels />
+      ) : own === 'replays' ? (
+        <SportsReplays />
+      ) : isLoading ? (
         <LoadingSpinner />
       ) : !section ? (
         isError && (
@@ -76,16 +103,6 @@ export function SportsPage() {
         )
       ) : (
         <>
-          <PillTabs
-            name="sports-section"
-            options={sections.map((s) => ({
-              value: s.id,
-              label: s.name,
-              note: s.count ? String(s.count) : undefined,
-            }))}
-            value={section.id}
-            onChange={pick}
-          />
           {section.groups.map((group) => (
             <MediaRow
               key={`${section.id}-${group.title}`}
