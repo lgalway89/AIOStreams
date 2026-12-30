@@ -1,7 +1,9 @@
 /* eslint-disable lingui/no-unlocalized-strings -- the LG build's own, in English */
 import React from 'react';
 import { Badge } from '@aiostreams/ui/badge';
+import { useHold } from '@/hooks/use-hold';
 import type { SportsEvent, Team } from '@/lib/sports/hub';
+import { useWatchGame } from './watch-game';
 
 function Side({ team }: { team: Team }) {
   const [failed, setFailed] = React.useState(false);
@@ -43,57 +45,56 @@ function Middle({ event }: { event: SportsEvent }) {
   );
 }
 
-/** One game or session. On the Sports tab pressing it does nothing yet. */
-export function MatchCard({
-  event,
-  onOpen,
-}: {
-  event: SportsEvent;
-  onOpen?(): void;
-}) {
+/** One game or session. Pressing it plays the channel showing it; holding it lists them. */
+export function MatchCard({ event }: { event: SportsEvent }) {
+  const { watch, choose, dialog } = useWatchGame(event);
+  const hold = useHold(choose);
   const live = event.status === 'live';
   return (
-    <button
-      type="button"
-      data-ui="match-card"
-      data-focus="own"
-      data-status={event.status}
-      className="group/match block w-full space-y-2 text-start"
-      onClick={onOpen}
-      onContextMenu={(e) => e.preventDefault()}
-    >
-      <div
-        data-focus-frame
-        className="relative flex aspect-video w-full items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-br from-gray-800 to-gray-950 px-3 pt-4 ring-1 ring-white/10"
+    <>
+      <button
+        type="button"
+        data-ui="match-card"
+        data-focus="own"
+        data-status={event.status}
+        className="group/match block w-full space-y-2 text-start"
+        onClick={watch}
+        {...hold}
       >
-        <Badge
-          size="sm"
-          intent={live ? 'alert-solid' : 'gray-solid'}
-          className="absolute start-2 top-2"
+        <div
+          data-focus-frame
+          className="relative flex aspect-video w-full items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-br from-gray-800 to-gray-950 px-3 pt-4 ring-1 ring-white/10"
         >
-          {event.statusText}
-        </Badge>
-        {event.home && event.away ? (
-          <>
-            <Side team={event.home} />
-            <Middle event={event} />
-            <Side team={event.away} />
-          </>
-        ) : (
-          <div className="min-w-0 flex-1 text-center">
-            <p className="truncate text-lg font-bold">{event.session}</p>
-            <p className="truncate text-sm text-[--muted]">{event.title}</p>
-          </div>
-        )}
-      </div>
-      <div className="px-0.5">
-        <p className="truncate font-semibold">{event.title}</p>
-        <p className="truncate text-sm text-[--muted]">
-          {[event.league.name, event.session, `${event.day}, ${event.time}`]
-            .filter(Boolean)
-            .join(' · ')}
-        </p>
-      </div>
-    </button>
+          <Badge
+            size="sm"
+            intent={live ? 'alert-solid' : 'gray-solid'}
+            className="absolute start-2 top-2"
+          >
+            {event.statusText}
+          </Badge>
+          {event.home && event.away ? (
+            <>
+              <Side team={event.home} />
+              <Middle event={event} />
+              <Side team={event.away} />
+            </>
+          ) : (
+            <div className="min-w-0 flex-1 text-center">
+              <p className="truncate text-lg font-bold">{event.session}</p>
+              <p className="truncate text-sm text-[--muted]">{event.title}</p>
+            </div>
+          )}
+        </div>
+        <div className="px-0.5">
+          <p className="truncate font-semibold">{event.title}</p>
+          <p className="truncate text-sm text-[--muted]">
+            {[event.league.name, event.session, `${event.day}, ${event.time}`]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        </div>
+      </button>
+      {dialog}
+    </>
   );
 }

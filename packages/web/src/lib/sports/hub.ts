@@ -56,6 +56,23 @@ export interface Sports {
   home: { live: SportsEvent[] };
 }
 
+/** A channel showing a game, by the id AIOStreams' Live TV knows it by. */
+export interface GameChannel {
+  id: string;
+  name: string;
+  /** What its guide says is on, for a channel that is always there. */
+  note: string | null;
+  /** How sure the service is, 0 to 1. */
+  confidence: number;
+}
+
+export interface GameChannels {
+  /** `ready` has a channel sure enough to play; `choose` only has ones to ask about. */
+  state: string;
+  message: string | null;
+  channels: GameChannel[];
+}
+
 export const hasSports = (): boolean => appBridge()?.platform === 'android';
 
 async function ask<T>(
@@ -86,3 +103,9 @@ export const sendShowScores = (base: string, profile: string, on: boolean) =>
     { profile, kind: 'scores', on: on ? '1' : '0' },
     { method: 'POST' }
   );
+
+export const fetchGameChannels = (
+  base: string,
+  profile: string,
+  event: string
+) => ask<GameChannels>(base, 'channels', { profile, event });
