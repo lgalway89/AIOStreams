@@ -6,33 +6,27 @@ import { navigate, to } from '@/lib/paths';
 import { MatchCard } from './match-card';
 import { useSports } from './sports';
 
-/** Games on now, then the followed teams' own. A row with nothing in it isn't shown. */
+/** Games on now. The row isn't shown with nothing in it, and a game in it opens Sports. */
 export function SportsHomeRows() {
   const { data } = useSports();
   if (!data) return null;
+  const openSports = () => navigate(to.sports);
   const action = (
     <Button
       size="sm"
       intent="gray-subtle"
       className="rounded-full"
       leftIcon={<BiFootball />}
-      onClick={() => navigate(to.sports)}
+      onClick={openSports}
     >
       Sports
     </Button>
   );
   return (
-    <>
-      <MediaRow id="sports-live" title="Live now" shape="wide" action={action}>
-        {data.home.live.map((event) => (
-          <MatchCard key={event.id} event={event} />
-        ))}
-      </MediaRow>
-      <MediaRow id="sports-teams" title="My teams" shape="wide" action={action}>
-        {data.home.teams.map((event) => (
-          <MatchCard key={event.id} event={event} />
-        ))}
-      </MediaRow>
-    </>
+    <MediaRow id="sports-live" title="Live now" shape="wide" action={action}>
+      {data.home.live.map((event) => (
+        <MatchCard key={event.id} event={event} onOpen={openSports} />
+      ))}
+    </MediaRow>
   );
 }

@@ -1,21 +1,19 @@
 /* eslint-disable lingui/no-unlocalized-strings -- the LG build's own, in English */
 import React from 'react';
-import { BiHide, BiShow, BiStar } from 'react-icons/bi';
+import { BiHide, BiShow } from 'react-icons/bi';
 import { Button } from '@aiostreams/ui/button';
 import { LoadingSpinner } from '@aiostreams/ui/loading-spinner';
 import { PageBody, PageHeader } from '@/components/shell/page';
 import { PillTabs } from '@/components/pill-tabs';
 import { MediaRow } from '@/components/media/media-row';
-import { ChooseTeams } from '@/features/sports/choose-teams';
 import { MatchCard } from '@/features/sports/match-card';
-import { useSports, useSportsChange } from '@/features/sports/sports';
+import { useShowScores, useSports } from '@/features/sports/sports';
 
 const EMPTY: Record<string, string> = {
   live: 'Nothing is on right now.',
   today: 'No games today.',
   week: 'No games in the next six days.',
   results: 'No games finished in the last week.',
-  teams: 'No games for your teams yet. Choose teams to follow them.',
 };
 
 /** The section last open, kept until the app closes. */
@@ -23,9 +21,8 @@ let lastSection: string | null = null;
 
 export function SportsPage() {
   const { data, isLoading, isError, refetch } = useSports();
-  const change = useSportsChange();
+  const showScores = useShowScores();
   const [picked, setPicked] = React.useState(lastSection);
-  const [choosing, setChoosing] = React.useState(false);
   const sections = data?.sections ?? [];
   const section =
     sections.find((s) => s.id === picked) ??
@@ -47,20 +44,11 @@ export function SportsPage() {
             <>
               <Button
                 size="sm"
-                intent="gray-subtle"
-                className="rounded-full"
-                leftIcon={<BiStar />}
-                onClick={() => setChoosing(true)}
-              >
-                Teams and leagues
-              </Button>
-              <Button
-                size="sm"
                 intent={shown ? 'white' : 'gray-subtle'}
                 className="rounded-full"
                 leftIcon={shown ? <BiShow /> : <BiHide />}
                 aria-pressed={shown}
-                onClick={() => change.mutate({ kind: 'scores', on: !shown })}
+                onClick={() => showScores.mutate(!shown)}
               >
                 {shown ? 'Scores shown' : 'Scores hidden'}
               </Button>
@@ -126,7 +114,6 @@ export function SportsPage() {
           )}
         </>
       )}
-      <ChooseTeams open={choosing} onClose={() => setChoosing(false)} />
     </PageBody>
   );
 }

@@ -10,13 +10,12 @@ export interface Team {
   name: string;
   short: string;
   crest: string | null;
-  followed: boolean;
 }
 
 export interface SportsEvent {
   id: string;
   sport: 'football' | 'f1';
-  league: { id: string; name: string; pinned: boolean };
+  league: { id: string; name: string };
   title: string;
   /** A Formula 1 session, such as Qualifying. */
   session: string | null;
@@ -29,7 +28,6 @@ export interface SportsEvent {
   status:
     'scheduled' | 'live' | 'finished' | 'postponed' | 'suspended' | 'cancelled';
   statusText: string;
-  followed: boolean;
   /** Sent only to a profile that shows scores. */
   score?: { home: number; away: number };
 }
@@ -42,8 +40,6 @@ export interface SportsSection {
 }
 
 export interface SportsProfile {
-  teams: string[];
-  leagues: string[];
   showScores: boolean;
 }
 
@@ -57,19 +53,8 @@ export interface Sports {
     events: number;
   }[];
   sections: SportsSection[];
-  home: { live: SportsEvent[]; teams: SportsEvent[] };
+  home: { live: SportsEvent[] };
 }
-
-export interface LeagueTeams {
-  id: string;
-  name: string;
-  pinned: boolean;
-  teams: Team[];
-}
-
-export type Change =
-  | { kind: 'team' | 'league'; id: string; on: boolean }
-  | { kind: 'scores'; on: boolean };
 
 export const hasSports = (): boolean => appBridge()?.platform === 'android';
 
@@ -94,21 +79,10 @@ export const fetchSports = (
   signal?: AbortSignal
 ) => ask<Sports>(base, 'sports', { profile }, { signal });
 
-export const fetchTeams = (
-  base: string,
-  profile: string,
-  signal?: AbortSignal
-) => ask<{ leagues: LeagueTeams[] }>(base, 'teams', { profile }, { signal });
-
-export const sendChange = (base: string, profile: string, change: Change) =>
+export const sendShowScores = (base: string, profile: string, on: boolean) =>
   ask<{ profile: SportsProfile }>(
     base,
     'profile',
-    {
-      profile,
-      kind: change.kind,
-      id: change.kind === 'scores' ? '' : change.id,
-      on: change.on ? '1' : '0',
-    },
+    { profile, kind: 'scores', on: on ? '1' : '0' },
     { method: 'POST' }
   );
