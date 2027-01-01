@@ -42,14 +42,15 @@ export function Collection({ parent }: { parent: BaseItemDto }) {
     ...parts.map((part) => ({
       value: part.id,
       label: part.name,
-      note: kindLabel(part),
+      // "Action Movies" already says its kind; a bare "Popular" needs the note.
+      note: SAYS_KIND.test(part.name) ? undefined : kindLabel(part),
     })),
   ];
-  const rows =
-    extension?.layout === 'rows' ||
-    !fitsAsPills(
-      options.map((option) => [option.label, option.note].join(' ').trim())
-    );
+  const rows = extension?.layout === 'rows';
+  // A long list stays tabs too, in one strip that scrolls sideways.
+  const strip = !fitsAsPills(
+    options.map((option) => [option.label, option.note].join(' ').trim())
+  );
   if (rows) {
     const shown = parts.find((part) => part.id === picked);
     if (shown)
@@ -85,25 +86,28 @@ export function Collection({ parent }: { parent: BaseItemDto }) {
     options.find((option) => option.value === picked)?.value ??
     options[0].value;
   const part = parts.find((p) => p.id === value);
+  const tabs = (
+    <PillTabs
+      name="collection-part"
+      strip={strip}
+      options={options}
+      value={value}
+      onChange={(next) =>
+        setPicked(next === options[0].value ? undefined : next)
+      }
+    />
+  );
   return (
     <>
       <SubCollections parent={parent} />
       <Section
         name="collection"
-        title={t`In this collection`}
-        action={
-          <PillTabs
-            name="collection-part"
-            options={options}
-            value={value}
-            onChange={(next) =>
-              setPicked(next === options[0].value ? undefined : next)
-            }
-          />
-        }
+        title={strip ? undefined : t`In this collection`}
+        action={tabs}
       >
+        {strip && tabs}
         {part ? (
-          <MemberGrid parentId={part.id} genre={part.genre} />
+          <MemberGrid key={part.id} parentId={part.id} genre={part.genre} />
         ) : (
           <MemberGrid parentId={parent.Id!} types={KINDS[0].types} />
         )}
@@ -111,6 +115,9 @@ export function Collection({ parent }: { parent: BaseItemDto }) {
     </>
   );
 }
+
+/** A source name that already says whether it holds movies or shows. */
+const SAYS_KIND = /\b(movies?|films?|series|shows?|tv)\b/i;
 
 const kindLabel = (part: CollectionPart) =>
   libraryLabel({ CollectionType: part.collectionType });

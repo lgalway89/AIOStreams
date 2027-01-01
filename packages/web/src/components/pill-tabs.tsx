@@ -1,3 +1,4 @@
+import React from 'react';
 import { Button } from '@aiostreams/ui/button';
 import { cn } from '@aiostreams/ui/core/styling';
 import { tab, tabList } from '@/lib/input';
@@ -17,20 +18,39 @@ export function PillTabs<T>({
   value,
   onChange,
   className,
+  strip = false,
 }: {
   name: string;
   options: { value: T; label: string; note?: string }[];
   value: T;
   onChange: (value: T) => void;
   className?: string;
+  /** One line that scrolls sideways, for a list too long to fit. */
+  strip?: boolean;
 }) {
+  const list = React.useRef<HTMLDivElement>(null);
+  // The picked tab stays in view, also when Back or a link picked it.
+  React.useEffect(() => {
+    if (!strip) return;
+    const el = list.current;
+    const at = el?.querySelector<HTMLElement>('[data-selected="true"]');
+    if (!el || !at) return;
+    const box = el.getBoundingClientRect();
+    const tabBox = at.getBoundingClientRect();
+    el.scrollBy({
+      left: tabBox.left + tabBox.width / 2 - box.left - box.width / 2,
+    });
+  }, [strip, value]);
   return (
     <div
+      ref={list}
+      data-strip={strip || undefined}
       data-ui="pill-tabs"
       data-name={name}
       {...tabList}
       className={cn(
         'flex w-fit max-w-full flex-none gap-1 overflow-x-auto rounded-full bg-gray-900 p-1 [scrollbar-width:none]',
+        strip && 'w-full gap-1.5 rounded-none bg-transparent px-1 py-2',
         className
       )}
     >
@@ -43,7 +63,7 @@ export function PillTabs<T>({
             data-selected={selected || undefined}
             size="xs"
             intent={selected ? 'white' : 'gray-basic'}
-            className="rounded-full"
+            className={cn('rounded-full', strip && 'flex-none whitespace-nowrap')}
             {...tab(selected, () => onChange(option.value))}
             onClick={() => onChange(option.value)}
           >
