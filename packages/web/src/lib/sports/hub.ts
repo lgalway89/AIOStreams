@@ -19,6 +19,8 @@ export interface SportsEvent {
   title: string;
   /** A Formula 1 session, such as Qualifying. */
   session: string | null;
+  /** The service's path to a competition's or show's logo, where there aren't two sides. */
+  logo?: string | null;
   home: Team | null;
   away: Team | null;
   kickoff: string;
@@ -89,6 +91,10 @@ async function ask<T>(
   if (!answer.ok) throw new Error(`sports-hub: ${answer.status}`);
   return (await answer.json()) as T;
 }
+
+/** Where the page gets a logo the service named. */
+export const logoUrl = (base: string, logo: string): string =>
+  `/sports-hub/${new URL(base).hostname}${logo}`;
 
 export const fetchSports = (
   base: string,

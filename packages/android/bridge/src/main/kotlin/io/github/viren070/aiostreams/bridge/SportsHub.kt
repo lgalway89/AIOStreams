@@ -55,7 +55,7 @@ internal object SportsHub {
             val stream = if (status >= 400) connection.errorStream else connection.inputStream
             val body = stream?.use { it.readBytes() } ?: ByteArray(0)
             if (body.size > MAX_BYTES) return failed(502, "Bad Gateway")
-            return response(status, connection.responseMessage?.ifEmpty { null } ?: "OK", body)
+            return response(status, connection.responseMessage?.ifEmpty { null } ?: "OK", body, rest = url.path)
         } finally {
             connection.disconnect()
         }
@@ -63,7 +63,11 @@ internal object SportsHub {
 
     private fun failed(status: Int, reason: String) = response(status, reason, "{}".toByteArray())
 
-    private fun response(status: Int, reason: String, body: ByteArray) = WebResourceResponse(
-        "application/json", "utf-8", status, reason, mapOf("Cache-Control" to "no-store"), ByteArrayInputStream(body),
-    )
+    private fun response(status: Int, reason: String, body: ByteArray, rest: String = ""): WebResourceResponse {
+        val logo = status == 200 && rest.endsWith(".png")
+        return WebResourceResponse(
+            if (logo) "image/png" else "application/json", if (logo) null else "utf-8", status, reason,
+            mapOf("Cache-Control" to if (logo) "max-age=86400" else "no-store"), ByteArrayInputStream(body),
+        )
+    }
 }

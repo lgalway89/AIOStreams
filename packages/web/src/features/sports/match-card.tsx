@@ -2,7 +2,8 @@
 import React from 'react';
 import { Badge } from '@aiostreams/ui/badge';
 import { useHold } from '@/hooks/use-hold';
-import type { SportsEvent, Team } from '@/lib/sports/hub';
+import { useSession } from '@/lib/jellyfin/session';
+import { logoUrl, type SportsEvent, type Team } from '@/lib/sports/hub';
 import { useWatchGame } from './watch-game';
 
 function Side({ team }: { team: Team }) {
@@ -45,6 +46,30 @@ function Middle({ event }: { event: SportsEvent }) {
   );
 }
 
+/** An event without two sides: its logo, or what it is in words. */
+function Occasion({ event }: { event: SportsEvent }) {
+  const { client } = useSession();
+  const [failed, setFailed] = React.useState(false);
+  if (event.logo && !failed)
+    return (
+      <div className="flex min-w-0 flex-1 justify-center pb-3">
+        <img
+          src={logoUrl(client.base, event.logo)}
+          alt=""
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className="h-20 max-w-[75%] object-contain"
+        />
+      </div>
+    );
+  return (
+    <div className="min-w-0 flex-1 text-center">
+      <p className="truncate text-lg font-bold">{event.session}</p>
+      <p className="truncate text-sm text-[--muted]">{event.title}</p>
+    </div>
+  );
+}
+
 /** One game or session. Pressing it plays the channel showing it; holding it lists them. */
 export function MatchCard({ event }: { event: SportsEvent }) {
   const { watch, choose, dialog } = useWatchGame(event);
@@ -79,16 +104,16 @@ export function MatchCard({ event }: { event: SportsEvent }) {
               <Side team={event.away} />
             </>
           ) : (
-            <div className="min-w-0 flex-1 text-center">
-              <p className="truncate text-lg font-bold">{event.session}</p>
-              <p className="truncate text-sm text-[--muted]">{event.title}</p>
-            </div>
+            <Occasion event={event} />
           )}
         </div>
         <div className="px-0.5">
           <p className="truncate font-semibold">{event.title}</p>
           <p className="truncate text-sm text-[--muted]">
-            {[event.league.name, event.session, `${event.day}, ${event.time}`]
+            {[
+              ...new Set([event.league.name, event.session]),
+              `${event.day}, ${event.time}`,
+            ]
               .filter(Boolean)
               .join(' · ')}
           </p>
